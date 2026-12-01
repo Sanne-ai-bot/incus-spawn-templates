@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://isx.run/schema/template.json
+name: tpl-quarkus-ide
+description: Quarkus development box with the IntelliJ backend, its source already indexed
+parent: tpl-quarkus
+tools:
+  - idea-backend:
+      memory: "8g"
+repos:
+  # Indexes the clone tpl-quarkus made, after its build: only the quickstarts stay unindexed.
+  - path: ~/quarkus
+    prime:
+      - idea-warm-up

@@ -30,6 +30,7 @@ isx branch my-feature --from tpl-quarkus
 | `tpl-java` | `tpl-dev` | JDK 25 + Maven                                                       |
 | `tpl-mydev` | `tpl-java` | Shared layer under the project templates: Claude Code, tig           |
 | `tpl-quarkus` | `tpl-mydev` | Quarkus + quickstarts source, Podman, GraalVM, mvnd                  |
+| `tpl-quarkus-ide` | `tpl-quarkus` | Quarkus source indexed for `idea-backend`                            |
 | `tpl-hibernate-orm` | `tpl-mydev` | Hibernate ORM source, Podman, Gradle, `idea-backend`                 |
 | `tpl-hibernate-reactive` | `tpl-hibernate-orm` | Hibernate Reactive source (includes ORM)                             |
 | `tpl-tamboui` | `tpl-mydev` | Tamboui TUI framework source, Gradle, `idea-backend`, selected skills |
