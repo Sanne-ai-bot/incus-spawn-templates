@@ -10,4 +10,6 @@ tools:
 repos:
   - url: https://github.com/hibernate/hibernate-orm.git
     path: ~/hibernate-orm
-    prime: gradle dependencies
+    prime:
+      - gradle dependencies
+      - idea-warm-up
