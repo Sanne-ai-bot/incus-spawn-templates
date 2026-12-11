@@ -3,7 +3,8 @@ name: tpl-hibernate-orm
 description: Hibernate ORM development (JDK + Maven + source)
 parent: tpl-mydev
 tools:
-  - podman
+  - podman:
+      compose: true
   - gradle
   - idea-backend:
       memory: "8g"
