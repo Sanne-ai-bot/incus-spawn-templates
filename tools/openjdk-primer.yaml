@@ -19,9 +19,9 @@ files:
 
       The build needs a boot JDK that `make/conf/version-numbers.conf` lists in
       `DEFAULT_ACCEPTABLE_BOOT_VERSIONS`; check it there before blaming the build.
-      This box ships **JDK 27** as `java-latest-openjdk` and points `JAVA_HOME` at it:
+      This box ships Fedora's `java-latest-openjdk` and points `JAVA_HOME` at it (check `$JAVA_HOME/bin/java -version` for the version):
 
-          JAVA_HOME=/usr/lib/jvm/java-latest-openjdk   # JDK 27
+          JAVA_HOME=/usr/lib/jvm/java-latest-openjdk
 
       Do **not** boot-build with an older JDK. (There is no JDK 25 here — this
       template deliberately skips it so `configure` doesn't warn about the wrong
