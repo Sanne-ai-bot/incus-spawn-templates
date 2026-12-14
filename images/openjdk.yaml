@@ -2,8 +2,9 @@
 name: tpl-openjdk
 description: OpenJDK development (JDK 27 boot JDK + build deps + source)
 # Hangs directly off tpl-minimal (not the tpl-java chain) so the older JDK 25
-# from tpl-java is never installed: JDK mainline (28) requires a boot JDK of
-# 27/28, and a stray JDK 25 on JAVA_HOME/PATH only makes `configure` emit
+# from tpl-java is never installed: the JDK build only accepts the boot
+# JDKs listed in DEFAULT_ACCEPTABLE_BOOT_VERSIONS (make/conf/version-numbers.conf),
+# and a stray JDK 25 on JAVA_HOME/PATH only makes `configure` emit
 # confusing "incorrect JDK version" warnings. Everything the chain used to
 # provide that we still want is re-declared explicitly below.
 parent: tpl-minimal
