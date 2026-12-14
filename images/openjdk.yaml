@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://isx.run/schema/template.json
 name: tpl-openjdk
-description: OpenJDK development (JDK 27 boot JDK + build deps + source)
+description: OpenJDK development (Fedora's java-latest-openjdk as boot JDK + build deps + source)
 # Hangs directly off tpl-minimal (not the tpl-java chain) so the older JDK 25
 # from tpl-java is never installed: the JDK build only accepts the boot
 # JDKs listed in DEFAULT_ACCEPTABLE_BOOT_VERSIONS (make/conf/version-numbers.conf),
@@ -19,7 +19,7 @@ tools:
   - skara
   - openjdk-primer
 packages:
-  # Boot JDK: java-latest-openjdk == JDK 27 on Fedora 45; its install path
+  # Boot JDK: java-latest-openjdk is Fedora's newest JDK; its install path
   # (/usr/lib/jvm/java-latest-openjdk) is what JAVA_HOME points at below.
   - java-latest-openjdk-devel
   # Core build toolchain
