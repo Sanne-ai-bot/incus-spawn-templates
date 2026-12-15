@@ -19,6 +19,7 @@ parameters:
   allowed_domains:
     type: string
     default: "*"
+    pattern: "^[A-Za-z0-9.*:, _-]+$"
     description: "Comma-separated domains the browser may navigate to ('*' for any)"
   mcp:
     type: boolean
@@ -88,7 +89,7 @@ run_as_user:
   - |
     set -eu
     [ -f ~/.pinchtab/config.json ] || pinchtab config init >/dev/null
-    pinchtab config set security.allowedDomains "${param_allowed_domains}" >/dev/null
+    pinchtab config set security.allowedDomains '${param_allowed_domains}' >/dev/null
     # `config init` stamps configVersion and generates server.token. Drop both
     # so every container branched from this template generates its own on first
     # use instead of sharing the one minted at build time.
