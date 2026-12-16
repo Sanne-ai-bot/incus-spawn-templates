@@ -33,6 +33,8 @@ isx branch my-feature --from tpl-quarkus
 | `tpl-mydev` | `tpl-java` | Shared layer under the project templates: Claude Code, tig           |
 | `tpl-quarkus` | `tpl-mydev` | Quarkus + quickstarts source, Podman, GraalVM, mvnd                  |
 | `tpl-quarkus-ide` | `tpl-quarkus` | Quarkus source indexed for `idea-backend`                            |
+| `tpl-quarkus-qraven` | `tpl-mydev` | `tpl-quarkus` built with [QRaven](https://github.com/FroMage/qraven) instead of Maven (experimental) |
+| `tpl-qraven` | `tpl-mydev` | QRaven's own source, built, with GraalVM and an unbuilt Quarkus clone to try a change on |
 | `tpl-hibernate-orm` | `tpl-mydev` | Hibernate ORM source indexed for `idea-backend`, Podman, Gradle      |
 | `tpl-hibernate-reactive` | `tpl-hibernate-orm` | Hibernate Reactive source (includes ORM)                             |
 | `tpl-tamboui` | `tpl-mydev` | Tamboui TUI framework source, Gradle, `idea-backend`, selected skills |
@@ -42,6 +44,39 @@ isx branch my-feature --from tpl-quarkus
 | `tpl-graalvm-dev` | `tpl-dev` | GraalVM development — `mx`, labsjdk, the `oracle/graal` source |
 
 Most templates inherit the `tpl-java` chain, which provides JDK 25, Maven, Podman, GitHub CLI, Starship, and tmux. That chain has no Claude Code: the templates under `tpl-mydev` get it from there, `tpl-isx-claude` and `tpl-isx-review` from `tpl-isx-claude`, and `tpl-graalvm-dev` has none.
+
+### Building Quarkus with QRaven
+
+`tpl-quarkus-qraven` is `tpl-quarkus` with one difference: its clone of Quarkus is built by
+[QRaven](https://github.com/FroMage/qraven), from the `qraven` tool in `tools/`, instead of Maven.
+QRaven reads the same poms and installs the same artifacts to `~/.m2`. Measured once on a
+32-core host, it built all of Quarkus in about half the time of the Maven build, and after an
+edit to one extension it rebuilt that extension and everything depending on it in under 10
+seconds, where Maven took 40. When nothing changed it is done in about a second. In a branch,
+rebuild after a change or a `git pull` with:
+
+```shell
+qraven --incremental
+```
+
+QRaven runs no tests, so run those with `mvn` or `mvnd` as before; Maven finds the classes up to
+date. `isx update-all --prime` rebuilds the template's clone the same way.
+
+It is experimental because QRaven is young and does not yet do everything the Maven build does:
+its README lists the plugins it leaves out, and its issue tracker the differences found so far.
+For a result that must match Quarkus' own CI, build with Maven in `tpl-quarkus`. Do not run a
+whole `mvn install` over a tree QRaven built without a `git clean -xfd` first: the one tried
+failed to compile sources QRaven had generated. Running a module's tests with `mvn` is fine.
+
+A full QRaven build held 13 to 18 GB of memory at its peak, about twice what Maven's did, so
+give a branch that builds all of Quarkus that much room.
+
+To try another QRaven release, set the tool's `version` in a template of your own:
+`- qraven: {version: "1.12"}`.
+
+To work on QRaven itself, use `tpl-qraven`: QRaven's source in `~/qraven`, built and installed to
+`~/.m2`, the released `qraven` to compare against, and a Quarkus clone that is left unbuilt, since
+building it is the test. The agent instructions there say how to run the checkout's own build.
 
 ### Working on GraalVM
 

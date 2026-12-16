@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://isx.run/schema/tool.json
+name: qraven
+description: QRaven, a fast build tool that reads Maven poms, made for building Quarkus
+
+parameters:
+  version:
+    type: string
+    default: "1.11"
+    pattern: "^[0-9]+(\\.[0-9]+)*$"
+    description: "The qraven-cli release on Maven Central to install"
+
+# QRaven builds and installs but runs no tests, so `mvn` stays for those. Maven also installs
+# QRaven here: its CLI is a plain jar on Maven Central, with two dozen dependencies.
+requires:
+  - maven-3
+
+packages:
+  - unzip
+
+# QRaven's README installs it with JBang. This does without: JBang's installer is an unpinned
+# script piped into a shell, and all it adds is resolving the same artifacts from Central.
+run:
+  - rm -rf /opt/qraven && install -d -o agentuser -g agentuser /opt/qraven /opt/qraven/lib
+  - |
+    cat > /usr/local/bin/qraven <<'EOF'
+    #!/bin/sh
+    exec java -cp '/opt/qraven/lib/*' "$(cat /opt/qraven/main-class)" "$@"
+    EOF
+    chmod 0755 /usr/local/bin/qraven
+
+run_as_user:
+  - mvn -B -q dependency:copy -Dartifact=io.github.fromage.qraven:qraven-cli:${param_version} -DoutputDirectory=/opt/qraven/lib
+  - mvn -B -q -f ~/.m2/repository/io/github/fromage/qraven/qraven-cli/${param_version}/qraven-cli-${param_version}.pom dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=/opt/qraven/lib
+  # The main class is read from the jar: its package has moved between releases.
+  - |
+    unzip -p /opt/qraven/lib/qraven-cli-${param_version}.jar META-INF/MANIFEST.MF \
+      | sed -n 's/^Main-Class: *//p' | tr -d '\r' > /opt/qraven/main-class
+    # The pipeline's status is tr's, so an empty file is what says the read failed.
+    test -s /opt/qraven/main-class
+
+agent_note: |
+  `qraven` builds and installs a Maven project far faster than `mvn install`, but it runs no
+  tests. In a repository that has a `target/qraven/` directory, build with
+  `qraven --incremental -Dno-progress` in place of `mvn install` or `mvn compile`: it rebuilds
+  the modules whose sources changed and the modules that depend on them. Then run tests with
+  `mvn` as usual, which finds the classes up to date.
+  Exit status 0 means the build succeeded. When it fails, read `target/qraven/build.log`
+  before building again. A failure that says `Text file busy` is a race between modules built
+  in parallel: run the same command once more.
+
+verify: qraven --help >/dev/null

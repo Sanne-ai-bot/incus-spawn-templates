@@ -1,0 +1,38 @@
+# yaml-language-server: $schema=https://isx.run/schema/template.json
+name: tpl-qraven
+description: QRaven development box (its source built, and a Quarkus clone to try a change on)
+parent: tpl-mydev
+tools:
+  - maven-3
+  # For Quarkus tests that start containers
+  - podman
+  # For `qraven --native`, which compiles the generated build to a native binary
+  - graalvm
+  # The released QRaven, as `qraven`, to compare a change against
+  - qraven
+default-action: claude
+packages:
+  # The quarkus build literally requires unzip to be available
+  - unzip
+  # Linking a native build with -H:+AllowJRTFileSystem needs libstdc++.a (QRaven's README)
+  - libstdc++-static
+repos:
+  - url: https://github.com/FroMage/qraven.git
+    path: ~/qraven
+    prime:
+      # The build a generated build.jar runs comes from ~/.m2, never from the working tree
+      - mvn -B install -DskipTests
+      # The CLI's dependencies beside its jar, so the working tree's CLI runs without JBang
+      - mvn -B -f cli dependency:copy-dependencies -DincludeScope=runtime
+  # QRaven's main target, left unbuilt: building it is what a change is tried on
+  - url: https://github.com/quarkusio/quarkus.git
+agent_note: |
+  `qraven` on the PATH is the release from Maven Central, not the checkout in ~/qraven.
+  To run the checkout's build, first run this in ~/qraven after every change:
+  mvn -B install -DskipTests && mvn -B -f cli dependency:copy-dependencies -DincludeScope=runtime
+  The install is needed because a generated build takes qraven-runtime from ~/.m2, not from the
+  working tree; the copy refreshes the CLI's classpath, which holds QRaven's other modules and is
+  gone after a `mvn clean`. Then, in the project to build:
+  java -cp "$HOME/qraven/cli/target/*:$HOME/qraven/cli/target/dependency/*" io.github.fromage.qraven.hardcoded.QravenCli -Dno-progress
+  QRaven's end-to-end tests are `mvn test -f tests/` in ~/qraven, after that install; a plain
+  `mvn test` from the root tests the runtime installed before the change.
