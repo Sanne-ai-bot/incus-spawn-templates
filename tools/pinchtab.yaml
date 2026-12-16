@@ -44,7 +44,8 @@ run:
 run_as_user:
   # The pinchtab-mcp skill is installed only with mcp=true, and a skills: entry
   # cannot be conditional, so it is still copied here from the same tag as the
-  # binary. A blobless sparse clone fetches ~900 KB instead of the 29 MB tree.
+  # binary, and held to the same commit as the skills: entry below, since a tag
+  # can move. A blobless sparse clone fetches ~900 KB instead of the 29 MB tree.
   - |
     set -eu
     [ "${param_mcp}" = "true" ] || exit 0
@@ -52,6 +53,11 @@ run_as_user:
     git -c advice.detachedHead=false clone --quiet --depth 1 --branch v0.15.2 \
       --filter=blob:none --sparse \
       https://github.com/pinchtab/pinchtab.git /tmp/pinchtab-skills
+    head=$(git -C /tmp/pinchtab-skills rev-parse HEAD)
+    if [ "$head" != 96d1508b44721674e3bff2f3bbd21401ec270a63 ]; then
+      echo "pinchtab: v0.15.2 now names $head, not 96d1508b44721674e3bff2f3bbd21401ec270a63" >&2
+      exit 1
+    fi
     git -C /tmp/pinchtab-skills sparse-checkout set skills/pinchtab-mcp
     mkdir -p ~/.agents/skills
     rm -rf ~/.agents/skills/pinchtab-mcp
