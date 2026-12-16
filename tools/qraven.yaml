@@ -29,8 +29,10 @@ run:
     chmod 0755 /usr/local/bin/qraven
 
 run_as_user:
-  - mvn -B -q dependency:copy -Dartifact=io.github.fromage.qraven:qraven-cli:${param_version} -DoutputDirectory=/opt/qraven/lib
-  - mvn -B -q -f ~/.m2/repository/io/github/fromage/qraven/qraven-cli/${param_version}/qraven-cli-${param_version}.pom dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=/opt/qraven/lib
+  # The plugin is named in full, version included: a bare `dependency:` prefix makes Maven ask
+  # Central itself for plugin metadata, and CI's build failed when Central answered that with 429.
+  - mvn -B -q org.apache.maven.plugins:maven-dependency-plugin:3.11.0:copy -Dartifact=io.github.fromage.qraven:qraven-cli:${param_version} -DoutputDirectory=/opt/qraven/lib
+  - mvn -B -q -f ~/.m2/repository/io/github/fromage/qraven/qraven-cli/${param_version}/qraven-cli-${param_version}.pom org.apache.maven.plugins:maven-dependency-plugin:3.11.0:copy-dependencies -DincludeScope=runtime -DoutputDirectory=/opt/qraven/lib
   # The main class is read from the jar: its package has moved between releases.
   - |
     unzip -p /opt/qraven/lib/qraven-cli-${param_version}.jar META-INF/MANIFEST.MF \
