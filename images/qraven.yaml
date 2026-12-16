@@ -23,13 +23,13 @@ repos:
       # The build a generated build.jar runs comes from ~/.m2, never from the working tree
       - mvn -B install -DskipTests
       # The CLI's dependencies beside its jar, so the working tree's CLI runs without JBang
-      - mvn -B -f cli dependency:copy-dependencies -DincludeScope=runtime
+      - mvn -B -f cli org.apache.maven.plugins:maven-dependency-plugin:3.11.0:copy-dependencies -DincludeScope=runtime
   # QRaven's main target, left unbuilt: building it is what a change is tried on
   - url: https://github.com/quarkusio/quarkus.git
 agent_note: |
   `qraven` on the PATH is the release from Maven Central, not the checkout in ~/qraven.
   To run the checkout's build, first run this in ~/qraven after every change:
-  mvn -B install -DskipTests && mvn -B -f cli dependency:copy-dependencies -DincludeScope=runtime
+  mvn -B install -DskipTests && mvn -B -f cli org.apache.maven.plugins:maven-dependency-plugin:3.11.0:copy-dependencies -DincludeScope=runtime
   The install is needed because a generated build takes qraven-runtime from ~/.m2, not from the
   working tree; the copy refreshes the CLI's classpath, which holds QRaven's other modules and is
   gone after a `mvn clean`. Then, in the project to build:
