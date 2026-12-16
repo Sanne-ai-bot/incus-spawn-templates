@@ -17,6 +17,15 @@ parameters:
 requires:
   - maven-3
 
+# What a full build of Quarkus needs, the largest build this tool is here for. Measured with
+# QRaven 1.11 and JDK 25 on Quarkus main, 32 threads, both of QRaven's JVMs held to a 4 GB heap
+# (the JVM's default on a 16 GB box): 9.6 GB at the peak, in 33 s. With 4 threads it was 6.6 GB.
+# A 2 GB heap failed with "Java heap space". Given more memory QRaven takes more, 17.6 GB on a
+# 51 GB box, without building faster (https://github.com/FroMage/qraven/issues/14).
+resources:
+  memory:
+    peak: 10GiB
+
 packages:
   - unzip
 

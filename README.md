@@ -68,8 +68,9 @@ For a result that must match Quarkus' own CI, build with Maven in `tpl-quarkus`.
 whole `mvn install` over a tree QRaven built without a `git clean -xfd` first: the one tried
 failed to compile sources QRaven had generated. Running a module's tests with `mvn` is fine.
 
-A full QRaven build held 13 to 18 GB of memory at its peak, about twice what Maven's did, so
-give a branch that builds all of Quarkus that much room.
+A full QRaven build of Quarkus needs about 10 GB of memory, which the `qraven` tool declares, so
+isx warns when a branch gets less. QRaven takes more when the box has more: 13 to 18 GB at its
+peak on a 51 GB box, about twice what Maven's build did, without building faster.
 
 To try another QRaven release, set the tool's `version` in a template of your own:
 `- qraven: {version: "1.12"}`. It may inherit `tpl-quarkus-qraven` or `tpl-qraven`: its build
