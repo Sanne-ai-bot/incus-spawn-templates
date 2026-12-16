@@ -17,8 +17,11 @@ repos:
     # tpl-quarkus without the Maven build: QRaven compiles and installs all of Quarkus in about a
     # minute. --incremental builds everything the first time, since nothing is built yet, and
     # makes `isx update-all --prime` rebuild only what changed.
-    # The command runs twice at most: building in parallel, a module now and then fails to
-    # start its own copy of protoc with "Text file busy", and the second run builds only that module.
+    # The line is one command and a retry of it: `||` runs the second qraven only when the
+    # first one failed. About one full build in five fails in a single module, which cannot
+    # start its copy of protoc ("Text file busy", https://github.com/FroMage/qraven/issues/12).
+    # The retry builds only that module, in a few seconds. When it fails too, the prime fails.
+    # Once that issue is fixed, keep a single `qraven --incremental -Dno-progress`.
     prime: qraven --incremental -Dno-progress || qraven --incremental -Dno-progress
   - url: https://github.com/quarkusio/quarkus-quickstarts.git
     path: ~/quarkus-quickstarts
