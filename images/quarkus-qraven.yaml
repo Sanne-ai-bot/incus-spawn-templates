@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://isx.run/schema/template.json
+name: tpl-quarkus-qraven
+description: Quarkus development box built with QRaven instead of Maven (experimental)
+parent: tpl-mydev
+tools:
+  - podman
+  - graalvm
+  - mvnd
+  - jasolo
+  - qraven
+default-action: claude
+packages:
+  # The quarkus build literally requires unzip to be available
+  - unzip
+repos:
+  - url: https://github.com/quarkusio/quarkus.git
+    # tpl-quarkus without the Maven build: QRaven compiles and installs all of Quarkus in about a
+    # minute. --incremental builds everything the first time, since nothing is built yet, and
+    # makes `isx update-all --prime` rebuild only what changed.
+    # The command runs twice at most: building in parallel, a module now and then fails to
+    # start its own copy of protoc with "Text file busy", and the second run builds only that module.
+    prime: qraven --incremental -Dno-progress || qraven --incremental -Dno-progress
+  - url: https://github.com/quarkusio/quarkus-quickstarts.git
+    path: ~/quarkus-quickstarts
