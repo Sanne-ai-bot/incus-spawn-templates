@@ -72,7 +72,8 @@ A full QRaven build held 13 to 18 GB of memory at its peak, about twice what Mav
 give a branch that builds all of Quarkus that much room.
 
 To try another QRaven release, set the tool's `version` in a template of your own:
-`- qraven: {version: "1.12"}`.
+`- qraven: {version: "1.12"}`. It may inherit `tpl-quarkus-qraven` or `tpl-qraven`: its build
+installs the tool again at that version.
 
 To work on QRaven itself, use `tpl-qraven`: QRaven's source in `~/qraven`, built and installed to
 `~/.m2`, the released `qraven` to compare against, and a Quarkus clone that is left unbuilt, since
