@@ -42,6 +42,8 @@ isx branch my-feature --from tpl-quarkus
 | `tpl-isx-claude` | `tpl-isx-base` | Claude Code, herdr, zmx; opens in Claude |
 | `tpl-isx-review` | `tpl-isx-claude` | Reviews isx changes through a read-only GitHub account: it cannot push |
 | `tpl-graalvm-dev` | `tpl-dev` | GraalVM development — `mx`, labsjdk, the `oracle/graal` source |
+| `tpl-openjdk` | `tpl-minimal` | OpenJDK development — Fedora's `java-latest-openjdk`, `jtreg`, `gtest`, `jmh`, Capstone, `ccache`, Skara, `openjdk/jdk` source |
+| `tpl-leyden` | `tpl-openjdk` | OpenJDK Project Leyden (`premain` branch in `~/leyden`) |
 
 Most templates inherit the `tpl-java` chain, which provides JDK 25, Maven, Podman, GitHub CLI, Starship, and tmux. That chain has no Claude Code: the templates under `tpl-mydev` get it from there, `tpl-isx-claude` and `tpl-isx-review` from `tpl-isx-claude`, and `tpl-graalvm-dev` has none.
 
@@ -101,6 +103,34 @@ from `mx fetch-jdk --list`) in your own template.
 step in this build is also a good check that the isx MITM proxy's certificates satisfy
 OpenSSL 3.5+ strict verification.
 
+### Working on OpenJDK
+
+`tpl-openjdk` gives you a disposable OpenJDK mainline (`~/jdk`) environment with Fedora's
+`java-latest-openjdk` as boot JDK, `jtreg`, `gtest`, `jmh` JARs (`/opt/jmh`), Capstone
+disassembly (`capstone-devel`), `ccache`, Skara (`git jcheck`, `git webrev`, `git pr`),
+`perf`/`gdb`/`strace`, and `pandoc`/`graphviz` for `make docs`. It hangs off `tpl-minimal`
+rather than `tpl-java` so an older JDK 25 never sits on `PATH` or `JAVA_HOME`.
+
+```shell
+isx branch jdk-work --from tpl-openjdk
+cd ~/jdk
+CC=/usr/bin/gcc CXX=/usr/bin/g++ bash configure \
+  --with-boot-jdk=/usr/lib/jvm/java-latest-openjdk \
+  --with-jtreg=/opt/jtreg \
+  --with-gtest=/opt/gtest \
+  --with-jmh=/opt/jmh \
+  --with-hsdis=capstone --enable-hsdis-bundling \
+  --enable-ccache
+make images
+make test TEST=tier1
+make test TEST="micro:java.lang.reflect" MICRO="FORK=1;WARMUP_ITER=2"
+```
+
+Coding agents automatically receive the template's always-on footgun notes (boot JDK,
+`CC`/`CXX` for Fedora's `ccache` symlinks, and `isx-trust` / `VerifyCACerts`) plus three
+on-demand skills from `Sanne/skills`: `openjdk-configure`, `openjdk-test`, and
+`openjdk-contribute`.
+
 ### Reviewing with a read-only token
 
 `tpl-isx-review` is for an agent that reviews a change and must not change GitHub. It pins a
@@ -134,7 +164,10 @@ account. Any template whose instances must not change GitHub can pin the same ac
 | `gradle` | Gradle 9.9.0 (installed to `/opt`, symlinked to PATH) |
 | `mx` | GraalVM's `mx` build tool (cloned to `/opt/mx`, `mx` on PATH) |
 | `labsjdk` | JVMCI-enabled labsjdk fetched by `mx` into `/opt/jdks` and set as `JAVA_HOME` (param: `jdk_id`) |
-| `jtreg` | JTReg test harness (installed to `/opt`, `jtreg` on PATH) |
+| `jtreg` | JTReg test harness (`/opt/jtreg`, `JT_HOME` set, `jtreg` on PATH) |
+| `gtest` | GoogleTest 1.14.0 source for HotSpot C++ unit tests (`/opt/gtest`, `GTEST_HOME` set) |
+| `jmh` | Pinned JMH 1.37 JAR bundle for OpenJDK in-tree microbenchmarks (`/opt/jmh`, `JMH_HOME` set) |
+| `skara` | Skara CLI (`git jcheck`, `git webrev`, `git pr`, `git defpath`, `git sync`) |
 | `pinchtab` | [PinchTab](https://github.com/pinchtab/pinchtab) browser control for agents — headless Chromium, the `pinchtab` skill (params: `allowed_domains`, `mcp`) |
 | `mise` | mise tool version manager (from the jdxcode/mise COPR, shims on PATH) |
 

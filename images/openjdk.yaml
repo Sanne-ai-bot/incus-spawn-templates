@@ -16,8 +16,8 @@ tools:
   - podman
   - jtreg
   - gtest
+  - jmh
   - skara
-  - openjdk-primer
 packages:
   # Boot JDK: java-latest-openjdk is Fedora's newest JDK; its install path
   # (/usr/lib/jvm/java-latest-openjdk) is what JAVA_HOME points at below.
@@ -55,9 +55,8 @@ packages:
   - giflib-devel
   - lcms2-devel
   - libffi-devel
-  # hsdis (JIT disassembly) backends: capstone and binutils
+  # Capstone JIT disassembler (--with-hsdis=capstone --enable-hsdis-bundling)
   - capstone-devel
-  - binutils-devel
   # Faster incremental rebuilds
   - ccache
   # `make docs`: pandoc renders the docs, graphviz (dot) the diagrams
@@ -72,3 +71,23 @@ env:
 repos:
   - url: https://github.com/openjdk/jdk.git
     path: ~/jdk
+skills:
+  repo: Sanne/skills
+  list:
+    - openjdk-configure
+    - openjdk-test
+    - openjdk-contribute
+agent_note: |
+  Check `DEFAULT_ACCEPTABLE_BOOT_VERSIONS` in `make/conf/version-numbers.conf` for the boot JDK
+  versions this checkout accepts; `$JAVA_HOME` (`/usr/lib/jvm/java-latest-openjdk`) is Fedora's
+  latest JDK and older JDKs are deliberately omitted.
+
+  Always prefix `bash configure` with `CC=/usr/bin/gcc CXX=/usr/bin/g++`. Fedora's
+  `/etc/profile.d/ccache.sh` puts `/usr/lib64/ccache` ahead of `/usr/bin` on `PATH`, and OpenJDK
+  aborts on ccache symlinks; dropping `--enable-ccache` "fixes" it only by silently losing
+  incremental rebuild caching.
+
+  After `make images`, run `isx-trust ~/jdk/build` before using the built JDK for HTTPS (Maven,
+  Gradle); re-run it after any rebuild that recreates `images/jdk`. Restore the image's own
+  `cacerts` before running `test/jdk/sun/security/lib/cacerts/VerifyCACerts.java` (`tier2`),
+  otherwise that test fails on the symlink rather than your change.

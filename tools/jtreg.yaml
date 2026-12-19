@@ -20,6 +20,9 @@ downloads:
       /opt/jtreg/bin/jtreg: /usr/local/bin/jtreg
 
 env:
+  # OpenJDK's configure (LIB_TESTS_SETUP_JTREG) probes JT_HOME automatically.
+  - name: JT_HOME
+    value: /opt/jtreg
   - name: JTREG_HOME
     value: /opt/jtreg
   - name: JTREG_JAVA

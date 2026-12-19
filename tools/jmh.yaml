@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://isx.run/schema/tool.json
+name: jmh
+description: JMH 1.37 JARs for OpenJDK in-tree microbenchmarks (--with-jmh=/opt/jmh)
+
+# OpenJDK's `configure --with-jmh=/opt/jmh` (make/autoconf/lib-tests.m4) expects
+# a directory containing exactly one jar each for jmh-core,
+# jmh-generator-annprocess, jopt-simple, and commons-math3, enabling
+# `make test TEST="micro:..."`.
+#
+# Versions match make/devkit/createJMHBundle.sh in openjdk/jdk:
+#   JMH_VERSION=1.37
+#   COMMONS_MATH3_VERSION=3.6.1
+#   JOPT_SIMPLE_VERSION=5.0.4
+# All four are immutable Maven Central artifacts with pinned sha256 checksums.
+downloads:
+  - url: https://repo.maven.apache.org/maven2/org/apache/commons/commons-math3/3.6.1/commons-math3-3.6.1.jar
+    sha256: 1e56d7b058d28b65abd256b8458e3885b674c1d588fa43cd7d1cbb9c7ef2b308
+    destination_file: /opt/jmh/commons-math3-3.6.1.jar
+  - url: https://repo.maven.apache.org/maven2/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar
+    sha256: df26cc58f235f477db07f753ba5a3ab243ebe5789d9f89ecf68dd62ea9a66c28
+    destination_file: /opt/jmh/jopt-simple-5.0.4.jar
+  - url: https://repo.maven.apache.org/maven2/org/openjdk/jmh/jmh-core/1.37/jmh-core-1.37.jar
+    sha256: dc0eaf2bbf0036a70b60798c785d6e03a9daf06b68b8edb0f1ba9eb3421baeb3
+    destination_file: /opt/jmh/jmh-core-1.37.jar
+  - url: https://repo.maven.apache.org/maven2/org/openjdk/jmh/jmh-generator-annprocess/1.37/jmh-generator-annprocess-1.37.jar
+    sha256: 6a5604b5b804e0daca1145df1077609321687734a8b49387e49f10557c186c77
+    destination_file: /opt/jmh/jmh-generator-annprocess-1.37.jar
+
+run:
+  - chmod -R a+rX /opt/jmh
+
+env:
+  - name: JMH_HOME
+    value: /opt/jmh
+
+verify: test -f /opt/jmh/jmh-core-1.37.jar && test -f /opt/jmh/jmh-generator-annprocess-1.37.jar && test -f /opt/jmh/jopt-simple-5.0.4.jar && test -f /opt/jmh/commons-math3-3.6.1.jar
